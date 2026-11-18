@@ -1,5 +1,34 @@
 #include <core.h>
 
+#include <time.h>
+internal void update_and_print_fps(void) {
+
+    local_persist struct timespec last_time = {0, 0};
+    local_persist int frame_count = 0;
+
+    struct timespec now;
+    timespec_get(&now, TIME_UTC);
+
+    if (last_time.tv_sec == 0 && last_time.tv_nsec == 0)
+        last_time = now;
+
+    frame_count++;
+    double elapsed = (double)(now.tv_sec - last_time.tv_sec)
+                   + (double)(now.tv_nsec - last_time.tv_nsec) * 1e-9;
+
+    if (elapsed >= 1.0) {
+
+        double fps = (double)frame_count / elapsed;
+        double ms_per_frame = (elapsed * 1000.0) / (double)frame_count;
+        printf("FPS: %.1f (%.2f ms)\n", fps, ms_per_frame);
+
+        frame_count = 0;
+        last_time = now;
+    
+    }
+
+}
+
 #include <sys/mman.h>
 #include <sys/stat.h>
 
@@ -10,10 +39,12 @@
 
 #define RENDER_TEXTURE_WIDTH                        (1280U)
 #define RENDER_TEXTURE_HEIGHT                       (720U)
-#define WORKGROUP_SIZE                              (8U) // @note must match local_size_x/y in fast-rt.comp
+
+// @note must match local_size_x/y in fast-rt.comp
+#define WORKGROUP_SIZE                              (8U)
 
 internal GLuint render_texture      = 0;
-internal GLuint blit_fbo            = 0;
+internal GLuint blit_fbo            = 0;            // @note blit frame buffer object
 internal GLuint raytrace_program    = 0;
 
 char* read_file(const char* file_path, uint32_t* size_out) {
@@ -154,10 +185,11 @@ int32_t main(int32_t argc, const char** argv) {
             cwindow_close(NULL, handle);
         ccatch(&err, cwindow_update(&err), break; );
         opengl_draw(handle);
+        update_and_print_fps();
 
     }
 
-    ccatch(&err, cwindow_destroy(&err, handle), return 1;);
+    ccatch(&err, cwindow_destroy(&err, handle), return 1; );
     return 0;
 
 }
