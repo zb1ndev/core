@@ -48,10 +48,14 @@ vec3 sample_contribution(vec3 point, float step_size, out bool hit) {
         hit = true;
         return vec3(1.0, 1.0, 1.0);
     }
+    
+    float terrain_y = ground_y
+                    + 1.2 * sin(point.x * 0.15) * cos(point.z * 0.15)
+                    + 0.5 * sin(point.x * 0.35 + point.z * 0.25);
 
-    if (point.y <= sphere_radius) {
+    if (point.y <= terrain_y) {
         hit = true;
-        return vec3(0.3, 0.3, 0.3);
+        return vec3(0.3, 0.3, 0.3) * clamp(0.7 + 0.3 * (terrain_y - ground_y), 0.4, 1.3);
     }
 
     if (point.y >= sky_y) {
@@ -74,7 +78,7 @@ vec3 contribution_accumulate(vec2 pixel_coord) {
     vec3 result             = vec3(0.0, 0.0, 0.0);
     vec3 direction          = get_pixel_direction(pixel_coord);
 
-    for (int i = 0; i < 1000; i++) {
+    for (int i = 0; i < 1100; i++) {
 
         point += (direction * current_step);
         result += sample_contribution(point, step_size, hit);
@@ -90,7 +94,6 @@ vec3 contribution_accumulate(vec2 pixel_coord) {
     return result;
 
 }
-
 
 void main() {
 

@@ -45,7 +45,7 @@ internal void update_and_print_fps(void) {
 
 internal GLuint render_texture      = 0;
 internal GLuint blit_fbo            = 0;            // @note blit frame buffer object
-internal GLuint raytrace_program    = 0;
+internal GLuint raymarch_program    = 0;
 
 char* read_file(const char* file_path, uint32_t* size_out) {
 
@@ -123,19 +123,19 @@ int32_t opengl_load_shader(void) {
         return -1;
     }
 
-    raytrace_program = glCreateProgram();
-    glAttachShader(raytrace_program, compute_shader);
-    glLinkProgram(raytrace_program);
-    glGetProgramiv(raytrace_program, GL_LINK_STATUS, &success);
+    raymarch_program = glCreateProgram();
+    glAttachShader(raymarch_program, compute_shader);
+    glLinkProgram(raymarch_program);
+    glGetProgramiv(raymarch_program, GL_LINK_STATUS, &success);
     glDeleteShader(compute_shader);
 
     if (success != GL_TRUE) {
-        glGetProgramInfoLog(raytrace_program, sizeof(info_log), NULL, info_log);
+        glGetProgramInfoLog(raymarch_program, sizeof(info_log), NULL, info_log);
         cdbg_errf("%s", info_log);
         return -1;
     }
 
-    cdbg_logf("raytrace_program: %u", raytrace_program);
+    cdbg_logf("raymarch_program: %u", raymarch_program);
     return 0;
 
 }
@@ -147,7 +147,7 @@ void opengl_draw(cwindow_t handle) {
         GLint groups_x = (RENDER_TEXTURE_WIDTH  + WORKGROUP_SIZE - 1) / WORKGROUP_SIZE;
         GLint groups_y = (RENDER_TEXTURE_HEIGHT + WORKGROUP_SIZE - 1) / WORKGROUP_SIZE;
 
-        glUseProgram(raytrace_program);
+        glUseProgram(raymarch_program);
         glDispatchCompute(groups_x, groups_y, 1);
         glMemoryBarrier(GL_FRAMEBUFFER_BARRIER_BIT);
 
