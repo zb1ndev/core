@@ -29,6 +29,6 @@ void _cdbg_eprint(int64_t line, const char* function, const char* etype, const c
 
 inline const char* _cdbg_get_errmsg(err_t code) {
     
-    return ERROR_MESSAGES[code];
+    return code < 0 ? "Failure" : ERROR_MESSAGES[code];
 
 }
