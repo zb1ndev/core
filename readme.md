@@ -40,3 +40,6 @@ The following code will deinitialize window and any context bound to it.
 ```c
 cwindow_destroy(&err, window);
 ```
+# screenshots
+![Alt Text](./screenshots/Screenshot_20261202_201449.png)
+![Alt Text](./screenshots/Screenshot_20261202_201523.png)
