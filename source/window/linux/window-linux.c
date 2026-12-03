@@ -4,6 +4,7 @@ internal cwindow_linux_t    windows_data[CORE_CWINDOW_MAX]  = {0};
 internal cwindow_t          free_windows[CORE_CWINDOW_MAX]  = {0};
 internal cwindow_t          window_count                    = 0;
 internal bool               window_manager_initialized      = false;
+internal double             frames_per_second               = 0.0;
 
 #define cwindow_is_valid(handle) (handle == CORE_CWINDOW_INVALID || windows_data[handle].state & CORE_CWINDOW_READY == 0)
 
@@ -286,6 +287,27 @@ void cwindow_update(err_t* err) {
         return;
     }
 
+    local_persist struct timespec last_time = {0, 0};
+    local_persist int frame_count = 0;
+
+    struct timespec now;
+    timespec_get(&now, TIME_UTC);
+
+    if (last_time.tv_sec == 0 && last_time.tv_nsec == 0)
+        last_time = now;
+
+    frame_count++;
+    double elapsed = (double)(now.tv_sec - last_time.tv_sec)
+                   + (double)(now.tv_nsec - last_time.tv_nsec) * 1e-9;
+
+    if (elapsed >= 1.0) {
+
+        frames_per_second = (double)frame_count / elapsed;
+        frame_count = 0;
+        last_time = now;
+    
+    }
+
     vec2 current_axis = {0};
     cinput_get_mouse_axis(NULL, &current_axis);
     cim_set_mouse_axis((vec2){
@@ -297,6 +319,8 @@ void cwindow_update(err_t* err) {
     last_axis[1] = current_axis[1];
 
 }
+
+double cwindow_get_fps(void) { return frames_per_second; }
 
 void cwindow_get_size(err_t* err, cwindow_t handle, ivec2* out) {
 

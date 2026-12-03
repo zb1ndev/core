@@ -7,6 +7,8 @@ extern "C" {
 // @note    The following code should only be accessible by internal translation units
 //          and therefor this header should only be included by implmentation files.
 
+#include <time.h>
+
 #include <core.h>
 #include <input/input-manager.h> // @note input-manager.h includes core.h
 

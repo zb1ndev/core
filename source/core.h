@@ -273,6 +273,11 @@ extern "C" {
     */
     void                    cwindow_update              (err_t* err);
 
+    /*  Gets the fps, as an integer, of the window ascociated with the provided `handle`.
+        @returns The fps as an `double`.
+    */
+    double                  cwindow_get_fps             (void);
+
     /*  Gets the size, as an integer, of the window ascociated with the provided `handle` and puts it in `out`.
         @param err An optional (can be `NULL`) reference to an error object the function can use to throw errors.
         @param handle The window you want to get the size of.

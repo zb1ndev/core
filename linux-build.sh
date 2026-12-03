@@ -105,5 +105,5 @@ fi
 
 echo
 
-# run "./build/examples/01-main"
-run "./build/examples/02-main"
+run "./build/examples/01-main"
+# run "./build/examples/02-main"
